@@ -1,0 +1,3 @@
+-r requirements.txt
+pytest>=8.0
+pandapower>=2.14
