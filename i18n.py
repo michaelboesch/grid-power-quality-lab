@@ -137,8 +137,9 @@ TEXTS: dict[str, dict[str, str]] = {
     "loads_title": {"de": "Lastanteile (Grundschwingung)", "en": "Load components (fundamental)"},
     "harm_losses": {"de": "Zusätzliche Verluste durch Oberschwingungen", "en": "Additional losses due to harmonics"},
     # ---------------------------------------------------------------- phasor tab
-    "phasor_title": {"de": "Zeigerdiagramm an der Last (Uₗ auf der reellen Achse)",
-                     "en": "Phasor diagram at load (Uₗ on the real axis)"},
+    "phasor_title": {"de": "Zeiger an der Last (Uₗ bei 0°)",
+                     "en": "Phasors at load (Uₗ at 0°)"},
+    "scaled": {"de": "skaliert", "en": "scaled"},
     "phasor_zoom": {"de": "Spannungsfall-Dreieck (vergrößert)", "en": "Voltage-drop triangle (zoomed)"},
     "phasor_note": {"de": "Ströme sind für die Darstellung skaliert. Spannungen: Strangwerte (Leiter–N).",
                     "en": "Currents are scaled for display. Voltages are phase-to-neutral values."},

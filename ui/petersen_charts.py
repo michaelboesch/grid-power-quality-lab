@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 
 from core.petersen import PetersenResult, u0_approx
 from i18n import tr
-from ui.charts import C1, C2, C3, C4, GRAY, LIMIT, _arrow, _layout
+from ui.charts import C1, C2, C3, C4, GRAY, LIMIT, _layout, polar_axes, polar_vector
 
 
 def _setting_marker(fig, x, y, lang, unit):
@@ -56,19 +56,6 @@ def residual_curve(r: PetersenResult, lang: str) -> go.Figure:
     return _layout(fig, tr("pc_ch_ires", lang, ph=c["fault_phase"]), 380)
 
 
-def _polar_vector(fig, z0: complex, z1: complex, color: str, name: str, width: float = 2.5,
-                  dash: str = "solid", legend: bool = False, group: str | None = None):
-    """Phasor from z0 to z1 (kV) in a polar plot, with an arrowhead at z1."""
-    r = [abs(z0), abs(z1)]
-    th = [np.degrees(np.angle(z0)), np.degrees(np.angle(z1))]
-    mag, ang = abs(z1 - z0), np.degrees(np.angle(z1 - z0))
-    fig.add_trace(go.Scatterpolar(
-        r=r, theta=th, mode="lines+markers", name=name, legendgroup=group or name, showlegend=legend,
-        line=dict(color=color, width=width, dash=dash),
-        marker=dict(symbol=["circle", "arrow"], size=[0, 13], angleref="previous", color=color),
-        hovertemplate=f"{name}: {mag:.2f} kV ∠ {ang:.1f}°<extra></extra>"))
-
-
 def phasors(r: PetersenResult, lang: str) -> go.Figure:
     """Polar phasor diagram, earth E at the origin, values in kV.
 
@@ -84,15 +71,16 @@ def phasors(r: PetersenResult, lang: str) -> go.Figure:
     fig.add_trace(go.Scatterpolar(r=np.abs(tri), theta=np.degrees(np.angle(tri)), mode="lines",
                                   line=dict(color=GRAY, width=1), hoverinfo="skip", showlegend=False))
     for i, (b, tip, col) in enumerate(zip(bus, tips, (C1, C2, C3)), start=1):
-        _polar_vector(fig, n, b, GRAY, f"U{i} ({tr('pc_src', lang)})", 1.5, "dot", i == 1, "src")
-        _polar_vector(fig, 0j, tip, col, f"U{i}E", 3, legend=True)
+        polar_vector(fig, n, b, GRAY, f"U{i} ({tr('pc_src', lang)})", 1.5, "dot", i == 1, "src",
+                     hover=f"U{i}: {abs(b - n):.2f} kV")
+        polar_vector(fig, 0j, tip, col, f"U{i}E", 3, legend=True,
+                     hover=f"U{i}E: {abs(tip):.2f} kV ∠ {np.degrees(np.angle(tip)):.1f}°")
     if abs(n) > 1e-3:
-        _polar_vector(fig, 0j, n, LIMIT, "U₀", 3, legend=True)
+        polar_vector(fig, 0j, n, LIMIT, "U₀", 3, legend=True,
+                     hover=f"U₀: {abs(n):.2f} kV ∠ {np.degrees(np.angle(n)):.1f}°")
         fig.add_trace(go.Scatterpolar(r=[abs(n)], theta=[np.degrees(np.angle(n))], mode="text", text=["N"],
                                       textposition="top left", textfont=dict(color=LIMIT, size=13),
                                       hoverinfo="skip", showlegend=False))
     r_max = 1.1 * max(float(np.max(np.abs(tips))), float(np.max(np.abs(bus))), abs(n), 1e-3)
-    fig.update_layout(polar=dict(
-        radialaxis=dict(range=[0, r_max], ticksuffix=" kV", angle=-15, tickangle=-15, tickfont=dict(size=10)),
-        angularaxis=dict(direction="counterclockwise", rotation=0, dtick=30, ticksuffix="°")))
+    polar_axes(fig, r_max, " kV")
     return _layout(fig, tr("pc_ch_ph", lang), 460, showlegend=True)

@@ -47,26 +47,47 @@ def _arrow(fig, z0: complex, z1: complex, color: str, label: str, width: float =
                              showlegend=False))
 
 
+def polar_vector(fig, z0: complex, z1: complex, color: str, name: str, width: float = 2.5,
+                 dash: str = "solid", legend: bool = False, group: str | None = None,
+                 hover: str | None = None):
+    """Phasor from z0 to z1 in a polar plot, with an arrowhead at z1."""
+    mag, ang = abs(z1 - z0), math.degrees(cmath.phase(z1 - z0))
+    fig.add_trace(go.Scatterpolar(
+        r=[abs(z0), abs(z1)], theta=[math.degrees(cmath.phase(z0)), math.degrees(cmath.phase(z1))],
+        mode="lines+markers", name=name, legendgroup=group or name, showlegend=legend,
+        line=dict(color=color, width=width, dash=dash),
+        marker=dict(symbol=["circle", "arrow"], size=[0, 13], angleref="previous", color=color),
+        hovertemplate=(hover or f"{name}: {mag:.2f} ∠ {ang:.1f}°") + "<extra></extra>"))
+
+
+def polar_axes(fig: go.Figure, r_max: float, suffix: str, label_angle: float = -15) -> None:
+    fig.update_layout(polar=dict(
+        radialaxis=dict(range=[0, r_max], ticksuffix=suffix, angle=label_angle, tickangle=label_angle,
+                        tickfont=dict(size=10)),
+        angularaxis=dict(direction="counterclockwise", rotation=0, dtick=30, ticksuffix="°")))
+
+
 def phasor_overview(r, lang: str) -> go.Figure:
+    """Polar phasor diagram at the load, U_L at 0°. Currents are scaled onto the voltage axis."""
     f = r.f
     rot = cmath.exp(-1j * cmath.phase(f.vl))
     vl, vb, e = f.vl * rot, f.vb * rot, f.e * rot
     i_line, i_s = f.i_line * rot, f.i_s * rot
     i_max = max(abs(i_line), abs(i_s), 1e-9)
     k = 0.7 * abs(vl) / i_max
+    deg = lambda z: math.degrees(cmath.phase(z))  # noqa: E731
     fig = go.Figure()
-    _arrow(fig, 0, e, GRAY, "E", 2)
-    _arrow(fig, 0, vl, C1, "Uₗ", 3, 4j)
-    _arrow(fig, 0, i_line * k, C2, "Iₗ", 3, 4j)
+    polar_vector(fig, 0j, e, GRAY, "E", 2, legend=True, hover=f"E: {abs(e):.1f} V ∠ {deg(e):.1f}°")
+    polar_vector(fig, 0j, vl, C1, "Uₗ", 3, legend=True, hover=f"Uₗ: {abs(vl):.1f} V ∠ 0°")
+    polar_vector(fig, 0j, i_line * k, C2, f"Iₗ ({tr('scaled', lang)})", 3, legend=True,
+                 hover=f"Iₗ: {abs(i_line):.1f} A ∠ {deg(i_line):.1f}°")
     if abs(i_s - i_line) > 0.01 * i_max:
-        _arrow(fig, 0, i_s * k, C4, "Iᴛ", 2, -14j)
-    lim = 1.15 * max(abs(e), abs(vl), abs(i_line * k), abs(i_s * k))
-    ymin = min(-0.25 * lim, (i_line * k).imag * 1.2, (i_s * k).imag * 1.2)
-    ymax = max(0.25 * lim, (i_line * k).imag * 1.2, (i_s * k).imag * 1.2, e.imag * 1.3)
-    fig.update_xaxes(range=[-0.1 * lim, lim], zeroline=True, title="Re [V]")
-    fig.update_yaxes(range=[ymin, ymax], zeroline=True, scaleanchor="x", scaleratio=1, title="Im [V]")
+        polar_vector(fig, 0j, i_s * k, C4, f"Iᴛ ({tr('scaled', lang)})", 2, legend=True,
+                     hover=f"Iᴛ: {abs(i_s):.1f} A ∠ {deg(i_s):.1f}°")
+    r_max = 1.1 * max(abs(e), abs(vl), abs(i_line * k), abs(i_s * k))
+    polar_axes(fig, r_max, " V", label_angle=135)
     phi = math.degrees(cmath.phase(f.vl) - cmath.phase(f.i_line)) if abs(f.i_line) > 0 else 0
-    return _layout(fig, f"{tr('phasor_title', lang)} · φ = {phi:.1f}°", 360)
+    return _layout(fig, f"{tr('phasor_title', lang)} · φ = {phi:.1f}°", 400, showlegend=True)
 
 
 def phasor_drop_chain(r, lang: str) -> go.Figure:
