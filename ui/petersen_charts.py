@@ -20,7 +20,7 @@ def resonance_curve(r: PetersenResult, lang: str) -> go.Figure:
     i_l = c["i_l"]
     y = c["u0_healthy"] / p.u_le * 100
     v = (i_l - r.i_c) / r.i_c
-    d = (p.d_line_pct / 100 * p.i_c_a + p.d_coil_pct / 100 * i_l) / r.i_c
+    d = (r.i_w_line + p.d_coil_pct / 100 * i_l) / r.i_c
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=i_l, y=y, mode="lines", name=tr("pc_exact", lang), line=dict(color=C1, width=2.5),
                              hovertemplate="I_L = %{x:.1f} A<br>|U₀| = %{y:.2f} %<extra></extra>"))
@@ -39,7 +39,7 @@ def residual_curve(r: PetersenResult, lang: str) -> go.Figure:
     p, c = r.params, r.curve
     i_l = c["i_l"]
     v = (i_l - r.i_c) / r.i_c
-    d = (p.d_line_pct / 100 * p.i_c_a + p.d_coil_pct / 100 * i_l) / r.i_c
+    d = (r.i_w_line + p.d_coil_pct / 100 * i_l) / r.i_c
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=i_l, y=c["i_residual"], mode="lines", name=tr("pc_exact", lang),
                              line=dict(color=C4, width=2.5),

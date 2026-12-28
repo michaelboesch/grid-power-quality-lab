@@ -174,10 +174,8 @@ else:
 # ---------------------------------------------------------------- single-line diagram
 st.subheader(t("sld"))
 svg = single_line_svg(r, st.session_state.lang)
-if hasattr(st, "html"):
-    st.html(f'<div style="overflow-x:auto">{svg}</div>')
-else:  # older Streamlit
-    st.markdown(svg, unsafe_allow_html=True)
+# st.html strips inline SVG in current Streamlit versions; markdown keeps it
+st.markdown(f'<div style="overflow-x:auto">{svg}</div>', unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- tabs
 tab_v, tab_p, tab_h, tab_c, tab_t = st.tabs(

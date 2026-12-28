@@ -10,9 +10,11 @@ import streamlit as st
 from core import petersen as PC
 from i18n import tr
 from ui import petersen_charts as charts
+from ui.petersen_sld import model_svg
 
 lang = st.session_state.lang
-KEYS = ("u_n_kv", "i_c_a", "d_line_pct", "d_coil_pct", "i_l_a", "fault_phase", "r_f_ohm")
+KEYS = ("u_n_kv", "i_c_a", "d_line_pct", "d_coil_pct", "i_l_a", "fault_phase", "r_f_ohm",
+        "r_line_ohm", "x_line_ohm")
 RF_OPTIONS = [0.0, 10.0, 20.0, 50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0, 20000.0]
 
 
@@ -29,14 +31,21 @@ def apply_preset():
         st.session_state[f"pc_dc{i}"] = dc
 
 
+def params_from_state() -> PC.PetersenParams:
+    return PC.PetersenParams(**{k: st.session_state["pc_" + k] for k in KEYS},
+                             dc_pct=tuple(st.session_state[f"pc_dc{i}"] for i in (1, 2, 3)))
+
+
 def tune():
-    st.session_state.pc_i_l_a = round(st.session_state.pc_i_c_a * (1 + np.mean(
-        [st.session_state[f"pc_dc{i}"] for i in (1, 2, 3)]) / 100), 1)
+    """Set I_L to the effective capacitive current (includes the line reactance)."""
+    st.session_state.pc_i_l_a = round(PC.calculate(params_from_state(), n_points=3).i_c * 2) / 2
 
 
 if "pc_preset" not in st.session_state:
     st.session_state.pc_preset = "mixed"
     apply_preset()
+for _k in ("pc_r_line_ohm", "pc_x_line_ohm"):        # sessions started before this setting existed
+    st.session_state.setdefault(_k, PC.PRESETS[st.session_state.pc_preset][_k[3:]])
 
 # ---------------------------------------------------------------- sidebar
 sb = st.sidebar
@@ -50,6 +59,10 @@ with sb.expander(t("pc_sec_net"), expanded=True):
     for i in (1, 2, 3):
         st.slider(t("pc_dc", i=i), -5.0, 5.0, step=0.1, key=f"pc_dc{i}", help=t("pc_dc_help"))
     st.slider(t("pc_dline"), 0.5, 10.0, step=0.5, key="pc_d_line_pct", help=t("pc_dline_help"))
+
+with sb.expander(t("pc_sec_line"), expanded=False):
+    st.slider(t("pc_rl"), 0.0, 20.0, step=0.5, key="pc_r_line_ohm", help=t("pc_zl_help"))
+    st.slider(t("pc_xl"), 0.0, 20.0, step=0.5, key="pc_x_line_ohm", help=t("pc_zl_help"))
 
 with sb.expander(t("pc_sec_coil"), expanded=True):
     il_max = float(math.ceil(2 * st.session_state.pc_i_c_a / 10) * 10)
@@ -66,8 +79,7 @@ with sb.expander(t("pc_sec_fault"), expanded=True):
                          format_func=lambda x: f"{x:g}")
 
 # ---------------------------------------------------------------- calculation
-p = PC.PetersenParams(**{k: st.session_state["pc_" + k] for k in KEYS},
-                      dc_pct=tuple(st.session_state[f"pc_dc{i}"] for i in (1, 2, 3)))
+p = params_from_state()
 r = PC.calculate(p)
 u0_pct = abs(r.u0) / p.u_le * 100
 i_res_now = float(np.interp(p.i_l_a, r.curve["i_l"], r.curve["i_residual"]))
@@ -93,6 +105,12 @@ else:
 if p.fault_phase:
     others = [abs(r.u_earth[i]) / p.u_le for i in range(3) if i != p.fault_phase - 1]
     st.warning(t("pc_w_fault", ph=p.fault_phase, u2=others[0], u3=others[1]))
+
+# ---------------------------------------------------------------- circuit diagram
+st.subheader(t("pc_sld"))
+_svg = model_svg(r, lang)
+# st.html strips inline SVG in current Streamlit versions; markdown keeps it
+st.markdown(f'<div style="overflow-x:auto">{_svg}</div>', unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- charts
 PLOT_CFG = {"displaylogo": False, "responsive": True}
@@ -120,6 +138,10 @@ with c4:
         st.latex(rf"U_{{LE}} = \frac{{U_n}}{{\sqrt3}} = {p.u_le / 1e3:.2f}\,\mathrm{{kV}}, \quad "
                  rf"I_C = 3\,\omega\,C\,U_{{LE}} = {r.i_c:.1f}\,\mathrm{{A}} \;\Rightarrow\; "
                  rf"C = {p.c_nom * 1e6:.3f}\,\mu\mathrm{{F}}")
+        if abs(p.z_line) > 0:
+            st.latex(rf"\underline Y_{{0}} = \Big(\frac{{\underline Z_L}}{{3}} + \frac{{1}}{{\textstyle\sum (G + j\omega C_i)}}\Big)^{{-1}}"
+                     rf"\;\Rightarrow\; I_C' = U_{{LE}}\,\mathrm{{Im}}\,\underline Y_0 = {r.i_c:.1f}\,\mathrm{{A}}, \quad "
+                     rf"I_W' = U_{{LE}}\,\mathrm{{Re}}\,\underline Y_0 = {r.i_w_line:.2f}\,\mathrm{{A}}")
         if p.i_l_a > 0:
             st.latex(rf"L = \frac{{U_{{LE}}}}{{\omega\,I_L}} = \frac{{{p.u_le:.0f}\,\mathrm{{V}}}}"
                      rf"{{{p.w:.1f}\,\mathrm{{s^{{-1}}}} \cdot {p.i_l_a:g}\,\mathrm{{A}}}} = {r.l_h:.3f}\,\mathrm{{H}}")

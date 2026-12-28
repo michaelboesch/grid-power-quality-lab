@@ -91,3 +91,53 @@ def test_fault_resistance_lowers_displacement():
 def test_presets_run(name):
     r = calculate(PetersenParams(**PRESETS[name]))
     assert np.isfinite(abs(r.u0))
+
+
+# ---------------------------------------------------------------- line impedance
+ZL = dict(r_line_ohm=2.0, x_line_ohm=3.0)
+
+
+@pytest.mark.parametrize("fault_phase, r_f", [(0, 0.0), (1, 0.0), (2, 500.0)])
+def test_tiny_line_impedance_matches_closed_form(fault_phase, r_f):
+    a = calculate(PetersenParams(fault_phase=fault_phase, r_f_ohm=r_f))
+    b = calculate(PetersenParams(fault_phase=fault_phase, r_f_ohm=r_f, r_line_ohm=1e-6))
+    assert b.u0 == pytest.approx(a.u0, rel=1e-4, abs=1e-3)
+    assert abs(b.i_fault - a.i_fault) < 1e-3
+
+
+@pytest.mark.parametrize("fault_phase, r_f", [(0, 0.0), (1, 0.0), (3, 200.0)])
+def test_kirchhoff_with_line_impedance(fault_phase, r_f):
+    p = PetersenParams(fault_phase=fault_phase, r_f_ohm=r_f, **ZL)
+    r = calculate(p)
+    from core.petersen import _admittances
+    y_ph, y_coil = _admittances(p, p.i_l_a)
+    # all currents into earth: capacitances/leakage at the line ends, fault, coil
+    total = np.sum(y_ph * r.u_earth) + r.i_fault + y_coil * r.u0
+    assert abs(total) < 1e-6
+    # voltage drop over Z_L equals the line current
+    i_line = (r.u_bus - r.u_earth) / p.z_line
+    assert np.sum(i_line) + y_coil * r.u0 == pytest.approx(0, abs=1e-6)
+
+
+def test_line_reactance_shifts_resonance_up():
+    a = calculate(PetersenParams(), n_points=4001)
+    b = calculate(PetersenParams(x_line_ohm=5.0), n_points=4001)
+    assert b.i_l_res > a.i_l_res
+    assert b.i_l_res == pytest.approx(b.i_c, rel=0.01)
+
+
+def test_line_resistance_adds_damping_and_lowers_peak():
+    a = calculate(PetersenParams(i_l_a=100.0))
+    b = calculate(PetersenParams(i_l_a=100.0, r_line_ohm=3.0))
+    assert b.d > a.d
+    assert abs(b.u0) < abs(a.u0)
+
+
+def test_approximation_holds_with_line_impedance():
+    p = PetersenParams(**ZL)
+    r = calculate(p)
+    i_l = r.curve["i_l"][1:]
+    v = (i_l - r.i_c) / r.i_c
+    d = (r.i_w_line + p.d_coil_pct / 100 * i_l) / r.i_c
+    exact = r.curve["u0_healthy"][1:] / p.u_le
+    assert np.max(np.abs(exact - u0_approx(r.k, d, v)) / exact) < 0.02
