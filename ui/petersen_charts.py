@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 
 from core.petersen import PetersenResult, u0_approx
 from i18n import tr
-from ui.charts import C1, C2, C3, C4, GRAY, LIMIT, _arrow, _layout
+from ui.charts import C1, C2, C3, C4, GRAY, LIMIT, _layout, polar_axes, polar_vector
 
 
 def _setting_marker(fig, x, y, lang, unit):
@@ -57,33 +57,30 @@ def residual_curve(r: PetersenResult, lang: str) -> go.Figure:
 
 
 def phasors(r: PetersenResult, lang: str) -> go.Figure:
-    """Earth E at the origin, neutral N at U0, conductors at N + U_i (values in p.u. of U_LE)."""
+    """Polar phasor diagram, earth E at the origin, values in kV.
+
+    Neutral N sits at U0, the conductors at the line end at U_iE. Grey: source voltages from N.
+    """
     p = r.params
-    s = 1 / p.u_le
-    n = r.u0 * s
-    tips = r.u_earth * s
+    k = 1e-3
+    n = r.u0 * k
+    bus = r.u_bus * k
+    tips = r.u_earth * k
     fig = go.Figure()
     tri = np.append(tips, tips[0])
-    fig.add_trace(go.Scatter(x=tri.real, y=tri.imag, mode="lines", line=dict(color=GRAY, width=1),
-                             hoverinfo="skip", showlegend=False))
-    colors = (C1, C2, C3)
-    for i, (tip, col) in enumerate(zip(tips, colors), start=1):
-        _arrow(fig, n, tip, GRAY, "", 1.5)                       # source voltage from N
-        _arrow(fig, 0j, tip, col, f"L{i}", 3, 0.04 + 0.04j)      # line-to-earth voltage
-    if abs(n) > 1e-4:
-        _arrow(fig, 0j, n, LIMIT, "U₀", 3, 0.03 - 0.1j)
-    fig.add_trace(go.Scatter(x=[0, n.real], y=[0, n.imag], mode="markers+text", text=["E", "N"],
-                             textposition=["bottom left", "top left"],
-                             marker=dict(size=7, color=["black", LIMIT]), hoverinfo="skip", showlegend=False))
-    # legend stand-ins
-    fig.add_trace(go.Scatter(x=[None], y=[None], mode="lines", line=dict(color=GRAY, width=1.5),
-                             name=tr("pc_src", lang)))
-    fig.add_trace(go.Scatter(x=[None], y=[None], mode="lines", line=dict(color=C1, width=3),
-                             name=tr("pc_le", lang)))
-    pts = np.concatenate([tips, [0j, n]])
-    pad = 0.3
-    x0, x1 = pts.real.min() - pad, pts.real.max() + pad
-    y0, y1 = pts.imag.min() - pad, pts.imag.max() + pad
-    fig.update_xaxes(range=[x0, x1], zeroline=True, title="Re [p.u. U_LE]")
-    fig.update_yaxes(range=[y0, y1], zeroline=True, scaleanchor="x", scaleratio=1, title="Im [p.u. U_LE]")
-    return _layout(fig, tr("pc_ch_ph", lang), 440, showlegend=True)
+    fig.add_trace(go.Scatterpolar(r=np.abs(tri), theta=np.degrees(np.angle(tri)), mode="lines",
+                                  line=dict(color=GRAY, width=1), hoverinfo="skip", showlegend=False))
+    for i, (b, tip, col) in enumerate(zip(bus, tips, (C1, C2, C3)), start=1):
+        polar_vector(fig, n, b, GRAY, f"U{i} ({tr('pc_src', lang)})", 1.5, "dot", i == 1, "src",
+                     hover=f"U{i}: {abs(b - n):.2f} kV")
+        polar_vector(fig, 0j, tip, col, f"U{i}E", 3, legend=True,
+                     hover=f"U{i}E: {abs(tip):.2f} kV ∠ {np.degrees(np.angle(tip)):.1f}°")
+    if abs(n) > 1e-3:
+        polar_vector(fig, 0j, n, LIMIT, "U₀", 3, legend=True,
+                     hover=f"U₀: {abs(n):.2f} kV ∠ {np.degrees(np.angle(n)):.1f}°")
+        fig.add_trace(go.Scatterpolar(r=[abs(n)], theta=[np.degrees(np.angle(n))], mode="text", text=["N"],
+                                      textposition="top left", textfont=dict(color=LIMIT, size=13),
+                                      hoverinfo="skip", showlegend=False))
+    r_max = 1.1 * max(float(np.max(np.abs(tips))), float(np.max(np.abs(bus))), abs(n), 1e-3)
+    polar_axes(fig, r_max, " kV")
+    return _layout(fig, tr("pc_ch_ph", lang), 460, showlegend=True)
