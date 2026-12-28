@@ -268,6 +268,15 @@ TEXTS.update({
     "pc_sec_net": {"de": "Netz", "en": "Network"},
     "pc_sec_coil": {"de": "Petersen-Spule", "en": "Petersen coil"},
     "pc_sec_fault": {"de": "Erdschluss", "en": "Earth fault"},
+    "pc_sec_line": {"de": "Leitung", "en": "Line"},
+    "pc_rl": {"de": "Leitungswiderstand R_L [Ω]", "en": "Line resistance R_L [Ω]"},
+    "pc_xl": {"de": "Leitungsreaktanz X_L [Ω]", "en": "Line reactance X_L [Ω]"},
+    "pc_zl_help": {"de": "Pro Leiter, konzentriert vor den Erdkapazitäten (alle Kapazität und der Fehler am "
+                         "Leitungsende). Faustwert 20 kV: Kabel ≈ 0,1 + j0,1 Ω/km, Freileitung ≈ 0,3 + j0,35 Ω/km.",
+                   "en": "Per conductor, lumped in front of the earth capacitances (all capacitance and the fault at "
+                         "the line end). Rule of thumb at 20 kV: cable ≈ 0.1 + j0.1 Ω/km, overhead line ≈ 0.3 + j0.35 Ω/km."},
+    "pc_sld": {"de": "Ersatzschaltbild des Modells", "en": "Equivalent circuit of the model"},
+    "pc_sld_off": {"de": "offen (Normalbetrieb)", "en": "open (healthy)"},
     "pc_un": {"de": "Nennspannung Uₙ [kV]", "en": "Nominal voltage Uₙ [kV]"},
     "pc_ic": {"de": "Kapazitiver Erdschlussstrom I_C [A]", "en": "Capacitive earth-fault current I_C [A]"},
     "pc_ic_help": {"de": "I_C = 3·ω·C·U_LE. Faustwert 20 kV: Kabel ≈ 2–4 A/km, Freileitung ≈ 0,05 A/km.",
@@ -322,6 +331,9 @@ TEXTS.update({
               "**Und beim Erdschluss?** Die Spule liefert einen induktiven Strom, der den kapazitiven "
               "Erdschlussstrom an der Fehlerstelle aufhebt. Übrig bleibt der Reststrom ≈ I_C·√(d²+v²) – "
               "klein genug, dass ein Lichtbogen von selbst erlischt.\n\n"
+              "**Leitungsimpedanz:** Z_L liegt im Nullsystem als Z_L/3 in Reihe mit den Erdkapazitäten. "
+              "X_L verschiebt die Resonanz leicht zu höheren I_L, R_L erhöht die Dämpfung d – das Maximum "
+              "von U₀ sinkt etwas.\n\n"
               "**Ausprobieren:** Setze alle Abweichungen auf 0 % → U₀ verschwindet. Setze I_L = 0 → "
               "isoliertes Netz. Wähle einen Erdschluss und verändere R_F.",
         "en": "**What is U₀?** The voltage between the neutral N and earth. It shifts all three "
@@ -334,15 +346,20 @@ TEXTS.update({
               "**And during an earth fault?** The coil supplies an inductive current that cancels the "
               "capacitive earth-fault current at the fault. What remains is the residual current "
               "≈ I_C·√(d²+v²) – small enough for an arc to extinguish by itself.\n\n"
+              "**Line impedance:** in the zero sequence, Z_L appears as Z_L/3 in series with the earth "
+              "capacitances. X_L shifts the resonance slightly to higher I_L, R_L adds to the damping d – the "
+              "peak of U₀ drops a little.\n\n"
               "**Try it:** Set all deviations to 0 % → U₀ disappears. Set I_L = 0 → isolated network. "
               "Choose an earth fault and vary R_F."},
     "pc_model": {
         "de": "Modellannahmen: ideale symmetrische Quelle, 50 Hz, stationär (keine Ausgleichsvorgänge, kein "
               "Lichtbogen), konzentrierte Erdkapazitäten je Leiter, Ableitung gleichmässig verteilt, "
-              "Spulenverluste proportional zu I_L, Lasten und Trafo-Längsimpedanzen vernachlässigt.",
+              "Spulenverluste proportional zu I_L, Leitungsimpedanz konzentriert vor den Erdkapazitäten, "
+              "Lasten und Trafo-Längsimpedanz vernachlässigt.",
         "en": "Model assumptions: ideal symmetric source, 50 Hz, steady state (no transients, no arc), "
               "lumped earth capacitance per conductor, leakage evenly distributed, coil losses proportional "
-              "to I_L, loads and series impedances of the transformer neglected."},
+              "to I_L, line impedance lumped in front of the earth capacitances, loads and series impedance of the "
+              "transformer neglected."},
 })
 
 
