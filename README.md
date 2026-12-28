@@ -18,6 +18,10 @@ MV grid (Sk", R/X) ── Dyn5 transformer 17/0.4 kV ── busbar ── cable 
 - Formula tab that shows each formula filled in with the current numbers.
 - Six preset scenarios: strong urban grid, weak rural grid, long overhead line, PFC resonance, LED office, PV feed-in.
 - German/English switch.
+- **Second page: Petersen coil (MV).** Resonant earthing with adjustable network (Uₙ, I_C, unbalance of C₁…C₃,
+  leakage), coil setting I_L and losses, and an optional earth fault (phase, fault resistance R_F). Shows the
+  resonance curve of the displacement voltage U₀, the residual current curve for a bolted fault, a phasor diagram
+  with earth at the origin, and the formulas filled in with the current numbers. Four example networks.
 
 ## Run locally
 
@@ -51,9 +55,13 @@ estimate √(Sk/Qc), detuning, and that zero-sequence harmonics stay out of the 
 | `core/data.py` | Equipment data (transformers, cables, overhead lines), harmonic spectra, limits, scenarios |
 | `core/model.py` | Calculation core: impedances, 50 Hz nodal solution, harmonic solution per order, frequency scan |
 | `ui/sld.py` | Single-line diagram (SVG) |
-| `ui/charts.py` | Plotly charts |
+| `ui/charts.py` | Plotly charts (LV page) |
 | `i18n.py` | German/English texts |
-| `app.py` | Streamlit UI |
+| `core/petersen.py` | Petersen coil model: neutral displacement, detuning, damping, earth fault |
+| `ui/petersen_charts.py` | Plotly charts for the Petersen coil page |
+| `views/lv_lab.py` | Streamlit page: low-voltage grid |
+| `views/petersen.py` | Streamlit page: Petersen coil |
+| `app.py` | Entry point: language switch and page navigation |
 | `tests/` | pytest suite |
 
 The core has **no UI dependencies**, so it can be reused (Jupyter, another UI, extension to several feeders).

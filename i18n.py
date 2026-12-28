@@ -225,7 +225,125 @@ TEXTS: dict[str, dict[str, str]] = {
     "exact": {"de": "exakt (Lastfluss)", "en": "exact (load flow)"},
     "footer": {"de": "Lehr-App · Vereinfachtes Modell – nicht für Planung oder Bemessung verwenden.",
                "en": "Teaching app · Simplified model – not for planning or design."},
+    # ---------------------------------------------------------------- navigation
+    "nav_lv": {"de": "Leistung & Netzqualität (NS)", "en": "Power & power quality (LV)"},
+    "nav_pc": {"de": "Petersen-Spule (MS)", "en": "Petersen coil (MV)"},
 }
+
+# ---------------------------------------------------------------- Petersen coil page
+TEXTS.update({
+    "pc_title": {"de": "Resonanzsternpunkterdung mit Petersen-Spule",
+                 "en": "Resonant earthing with a Petersen coil"},
+    "pc_subtitle": {"de": "Verlagerungsspannung, Abstimmung und Reststrom im MS-Netz – interaktiv",
+                    "en": "Displacement voltage, tuning and residual current in an MV network – interactive"},
+    "pc_preset": {"de": "Netzbeispiel", "en": "Example network"},
+    "pc_pr_cable_urban": {"de": "Städtisches Kabelnetz (sehr symmetrisch)",
+                          "en": "Urban cable network (very symmetric)"},
+    "pc_pr_ohl_rural": {"de": "Ländliches Freileitungsnetz (unsymmetrisch)",
+                        "en": "Rural overhead network (unbalanced)"},
+    "pc_pr_mixed": {"de": "Gemischtes Netz", "en": "Mixed network"},
+    "pc_pr_fault_high_ohmic": {"de": "Hochohmiger Erdschluss in L1", "en": "High-resistance earth fault in L1"},
+    "pc_prd_cable_urban": {
+        "de": "Kabel sind fast perfekt symmetrisch. Die Resonanzkurve ist flach und kaum auswertbar – "
+              "deshalb speisen Regler hier oft einen Hilfsstrom ein.",
+        "en": "Cables are almost perfectly symmetric. The resonance curve is flat and hard to evaluate – "
+              "that's why coil controllers often inject an auxiliary current here."},
+    "pc_prd_ohl_rural": {
+        "de": "Nicht verdrillte Freileitungen haben ungleiche Erdkapazitäten. Schon im Normalbetrieb "
+              "entsteht eine deutliche Verlagerungsspannung. Verstelle die Spule und beobachte U₀.",
+        "en": "Untransposed overhead lines have unequal earth capacitances. Even in normal operation "
+              "there is a clear displacement voltage. Move the coil and watch U₀."},
+    "pc_prd_mixed": {
+        "de": "Typisches 20-kV-Netz mit 100 A kapazitivem Erdschlussstrom. Halbiere die Dämpfung: "
+              "Das Maximum verdoppelt sich und die Kurve wird schmaler.",
+        "en": "Typical 20 kV network with 100 A capacitive earth-fault current. Halve the damping: "
+              "the peak doubles and the curve gets narrower."},
+    "pc_prd_fault_high_ohmic": {
+        "de": "Ein Erdschluss über 2 kΩ (z. B. Baum in der Leitung). U₀ steigt nur auf einen Teil von U_LE. "
+              "Je besser die Abstimmung, desto grösser U₀ – darum erkennt man hochohmige Fehler im "
+              "gelöschten Netz gut.",
+        "en": "An earth fault through 2 kΩ (e.g. a tree in the line). U₀ rises only to part of U_LE. "
+              "The better the tuning, the higher U₀ – that's why high-resistance faults are easy to "
+              "detect in a resonant-earthed network."},
+    "pc_sec_net": {"de": "Netz", "en": "Network"},
+    "pc_sec_coil": {"de": "Petersen-Spule", "en": "Petersen coil"},
+    "pc_sec_fault": {"de": "Erdschluss", "en": "Earth fault"},
+    "pc_un": {"de": "Nennspannung Uₙ [kV]", "en": "Nominal voltage Uₙ [kV]"},
+    "pc_ic": {"de": "Kapazitiver Erdschlussstrom I_C [A]", "en": "Capacitive earth-fault current I_C [A]"},
+    "pc_ic_help": {"de": "I_C = 3·ω·C·U_LE. Faustwert 20 kV: Kabel ≈ 2–4 A/km, Freileitung ≈ 0,05 A/km.",
+                   "en": "I_C = 3·ω·C·U_LE. Rule of thumb at 20 kV: cable ≈ 2–4 A/km, overhead line ≈ 0.05 A/km."},
+    "pc_dc": {"de": "Abweichung C{i} [%]", "en": "Deviation C{i} [%]"},
+    "pc_dc_help": {"de": "Unsymmetrie der Erdkapazitäten gegenüber dem Mittelwert.",
+                   "en": "Unbalance of the earth capacitances relative to their mean."},
+    "pc_dline": {"de": "Ableitung des Netzes [% von I_C]", "en": "Network leakage [% of I_C]"},
+    "pc_dline_help": {"de": "Wirkstrom über Isolation, Verschmutzung, Ableitungen.",
+                      "en": "Active current through insulation, pollution, leakage."},
+    "pc_il": {"de": "Spulenstellung I_L [A]", "en": "Coil setting I_L [A]"},
+    "pc_il_help": {"de": "Strom der Spule bei voller Verlagerungsspannung U_LE. 0 A = isoliertes Netz.",
+                   "en": "Coil current at full displacement voltage U_LE. 0 A = isolated network."},
+    "pc_dcoil": {"de": "Spulenverluste [% von I_L]", "en": "Coil losses [% of I_L]"},
+    "pc_tune": {"de": "Auf Resonanz abstimmen", "en": "Tune to resonance"},
+    "pc_fault_phase": {"de": "Erdschluss in", "en": "Earth fault in"},
+    "pc_healthy": {"de": "kein (Normalbetrieb)", "en": "none (healthy)"},
+    "pc_rf": {"de": "Fehlerwiderstand R_F [Ω]", "en": "Fault resistance R_F [Ω]"},
+    "pc_rf_help": {"de": "0 Ω = satter Erdschluss.", "en": "0 Ω = bolted earth fault."},
+    "pc_k_u0": {"de": "Verlagerungsspannung U₀", "en": "Displacement voltage U₀"},
+    "pc_k_v": {"de": "Verstimmung v", "en": "Detuning v"},
+    "pc_k_d": {"de": "Dämpfung d", "en": "Damping d"},
+    "pc_k_k": {"de": "Unsymmetrie k", "en": "Unbalance k"},
+    "pc_k_l": {"de": "Spule L / X_L", "en": "Coil L / X_L"},
+    "pc_k_if": {"de": "Strom an der Fehlerstelle", "en": "Current at fault"},
+    "pc_k_ires": {"de": "Reststrom (satter ES)", "en": "Residual current (bolted)"},
+    "pc_over": {"de": "überkomp.", "en": "over-comp."},
+    "pc_under": {"de": "unterkomp.", "en": "under-comp."},
+    "pc_ch_res": {"de": "Resonanzkurve im Normalbetrieb", "en": "Resonance curve (healthy network)"},
+    "pc_ch_ires": {"de": "Reststrom bei sattem Erdschluss in L{ph}", "en": "Residual current, bolted fault in L{ph}"},
+    "pc_ch_ph": {"de": "Zeigerbild (Erde E im Ursprung)", "en": "Phasor diagram (earth E at origin)"},
+    "pc_exact": {"de": "exakt (Knotengleichung)", "en": "exact (node equation)"},
+    "pc_approx": {"de": "Näherung k/√(d²+v²)", "en": "approximation k/√(d²+v²)"},
+    "pc_setting": {"de": "Spulenstellung", "en": "coil setting"},
+    "pc_ires_approx": {"de": "Näherung I_C·√(d²+v²)", "en": "approximation I_C·√(d²+v²)"},
+    "pc_src": {"de": "Quelle ab N", "en": "source from N"},
+    "pc_le": {"de": "Leiter–Erde", "en": "line-to-earth"},
+    "pc_w_fault": {"de": "Erdschluss in L{ph}: Leiter–Erde-Spannungen der gesunden Leiter "
+                         "{u2:.2f} / {u3:.2f} · U_LE.",
+                   "en": "Earth fault in L{ph}: line-to-earth voltages of the healthy conductors "
+                         "{u2:.2f} / {u3:.2f} · U_LE."},
+    "pc_tab_expl": {"de": "Erklärung", "en": "Explanation"},
+    "pc_tab_form": {"de": "Formeln", "en": "Formulas"},
+    "pc_expl": {
+        "de": "**Was ist U₀?** Die Spannung zwischen Sternpunkt N und Erde. Sie verschiebt alle drei "
+              "Leiter-Erde-Spannungen um denselben Zeiger. Das Dreieck der Aussenleiterspannungen bleibt "
+              "unverändert – es wird nur gegenüber Erde verschoben (Gleichtakt- bzw. Nullsystemspannung).\n\n"
+              "**Woher kommt sie im Normalbetrieb?** Die Erdkapazitäten C₁, C₂, C₃ sind nie exakt gleich. "
+              "Diese kleine Unsymmetrie k treibt einen Strom durch den Schwingkreis aus Spule und "
+              "Erdkapazität. Bei Resonanz heben sich die Blindleitwerte auf, nur die Verluste begrenzen: "
+              "U₀ wird um den Faktor 1/d grösser als im isolierten Netz.\n\n"
+              "**Und beim Erdschluss?** Die Spule liefert einen induktiven Strom, der den kapazitiven "
+              "Erdschlussstrom an der Fehlerstelle aufhebt. Übrig bleibt der Reststrom ≈ I_C·√(d²+v²) – "
+              "klein genug, dass ein Lichtbogen von selbst erlischt.\n\n"
+              "**Ausprobieren:** Setze alle Abweichungen auf 0 % → U₀ verschwindet. Setze I_L = 0 → "
+              "isoliertes Netz. Wähle einen Erdschluss und verändere R_F.",
+        "en": "**What is U₀?** The voltage between the neutral N and earth. It shifts all three "
+              "line-to-earth voltages by the same phasor. The triangle of line-to-line voltages stays "
+              "unchanged – it is only shifted against earth (common-mode or zero-sequence voltage).\n\n"
+              "**Where does it come from in normal operation?** The earth capacitances C₁, C₂, C₃ are never "
+              "exactly equal. This small unbalance k drives a current through the resonant circuit formed by "
+              "the coil and the earth capacitance. At resonance the susceptances cancel and only the losses "
+              "limit it: U₀ becomes 1/d times larger than in the isolated network.\n\n"
+              "**And during an earth fault?** The coil supplies an inductive current that cancels the "
+              "capacitive earth-fault current at the fault. What remains is the residual current "
+              "≈ I_C·√(d²+v²) – small enough for an arc to extinguish by itself.\n\n"
+              "**Try it:** Set all deviations to 0 % → U₀ disappears. Set I_L = 0 → isolated network. "
+              "Choose an earth fault and vary R_F."},
+    "pc_model": {
+        "de": "Modellannahmen: ideale symmetrische Quelle, 50 Hz, stationär (keine Ausgleichsvorgänge, kein "
+              "Lichtbogen), konzentrierte Erdkapazitäten je Leiter, Ableitung gleichmässig verteilt, "
+              "Spulenverluste proportional zu I_L, Lasten und Trafo-Längsimpedanzen vernachlässigt.",
+        "en": "Model assumptions: ideal symmetric source, 50 Hz, steady state (no transients, no arc), "
+              "lumped earth capacitance per conductor, leakage evenly distributed, coil losses proportional "
+              "to I_L, loads and series impedances of the transformer neglected."},
+})
 
 
 def tr(key: str, lang: str, **fmt) -> str:
