@@ -31,7 +31,8 @@ def resonance_curve(r: PetersenResult, lang: str) -> go.Figure:
     y_now = float(np.interp(p.i_l_a, i_l, y))
     _setting_marker(fig, p.i_l_a, y_now, lang, "%")
     fig.update_xaxes(title="I_L [A]")
-    fig.update_yaxes(title="|U₀| [% U_LE]", rangemode="tozero")
+    # fixed scale, so a flatter curve (more symmetric network) is visible as such
+    fig.update_yaxes(title="|U₀| [% U_LE]", range=[0, max(100.0, 1.05 * float(np.max(y)))])
     return _layout(fig, tr("pc_ch_res", lang), 380)
 
 
