@@ -36,7 +36,8 @@ def _earth(x, y, color=OK) -> str:
 
 
 def _resistor_v(x, yc, h=30, w=12, color=OK) -> str:
-    return f'<rect x="{x - w / 2}" y="{yc - h / 2}" width="{w}" height="{h}" stroke="{color}"/>'
+    # filled so the wire does not show through (otherwise it reads as a fuse)
+    return f'<rect x="{x - w / 2}" y="{yc - h / 2}" width="{w}" height="{h}" stroke="{color}" fill="white"/>'
 
 
 def _capacitor_v(x, yc, color=OK) -> str:
@@ -59,7 +60,7 @@ def model_svg(r: PetersenResult, lang: str) -> str:
         g.append(f'<circle cx="{X_SRC}" cy="{y}" r="16"/>')
         g.append(f'<path d="M{X_SRC - 9} {y} q4.5 -8 9 0 t9 0"/>')
         g.append(f'<line x1="{X_SRC + 16}" y1="{y}" x2="{X_Z[0]}" y2="{y}"/>')
-        g.append(f'<rect x="{X_Z[0]}" y="{y - 8}" width="{X_Z[1] - X_Z[0]}" height="16"/>')
+        g.append(f'<rect x="{X_Z[0]}" y="{y - 8}" width="{X_Z[1] - X_Z[0]}" height="16" fill="white"/>')
         g.append(f'<line x1="{X_Z[1]}" y1="{y}" x2="{X_END}" y2="{y}"/>')
         u_end = abs(r.u_earth[i - 1])
         txt.append(_text(X_END + 6, y + 4, f"L{i}", 12, OK, "start", "600"))
@@ -79,7 +80,7 @@ def model_svg(r: PetersenResult, lang: str) -> str:
     for x in (xl, xr):
         g.append(f'<line x1="{x}" y1="{y_top + 12}" x2="{x}" y2="{y_bot - 12}"/>')
     yc = (y_top + y_bot) / 2
-    g.append(f'<rect x="{xl - 7}" y="{yc - 18}" width="14" height="36" fill="currentColor" fill-opacity="0.25"/>')
+    g.append(f'<rect x="{xl - 7}" y="{yc - 18}" width="14" height="36" fill="currentColor"/>')
     g.append(f'<line x1="{xl - 14}" y1="{yc + 20}" x2="{xl + 12}" y2="{yc - 20}" stroke-width="1.5"/>')
     g.append(f'<path d="M{xl + 12} {yc - 20} l-7 2 m7 -2 l-1 7" stroke-width="1.5"/>')
     g.append(_resistor_v(xr, yc, 28, 10))
